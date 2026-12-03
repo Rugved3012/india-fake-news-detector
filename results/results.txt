@@ -1,0 +1,69 @@
+IFND after cleaning: 49,922 unique headlines · real 32,780 · fake 17,142
+
+1) Source website vs label (top 12 sources by size):
+label           fake   real
+web
+TRIBUNEINDIA       0  11600
+AUGMENT        10078      0
+THESTATESMAN       0   6962
+THEPRINT         237   5484
+INDIANEXPRESS      0   3943
+THESTATEMAN        0   2362
+NEWSMOBILE      1984    215
+INDIATODAY      1480     77
+BOOMLIVE         806      0
+CNN                0    778
+ONEINDIA         549      0
+NEWSMETER        470     53
+   79.2% of headlines come from a source that publishes only one label.
+
+   C=0.5  validation macro-F1 0.9469
+   C=1    validation macro-F1 0.9500
+   C=2    validation macro-F1 0.9519
+   C=4    validation macro-F1 0.9539
+   C=8    validation macro-F1 0.9549
+
+2) Random 80/20 split, verdict words masked (C=8):
+              precision    recall  f1-score   support
+
+        fake     0.9441    0.9353    0.9396      3429
+        real     0.9663    0.9710    0.9687      6556
+
+    accuracy                         0.9587      9985
+   macro avg     0.9552    0.9531    0.9541      9985
+weighted avg     0.9587    0.9587    0.9587      9985
+
+   Confusion matrix [rows true fake/real, cols predicted fake/real]:
+[[3207  222]
+ [ 190 6366]]
+
+   Same split WITHOUT masking verdict words (the shortcut version): {'accuracy': 0.9708, 'macro_f1': 0.9675}
+
+   Style-only baseline (caps, length, punctuation, digits): {'accuracy': 0.7339, 'macro_f1': 0.7069}
+
+   Accuracy by category (test, >= 50 headlines):
+            accuracy     n
+category
+POLITICS       0.928  1451
+MISLEADING     0.948   769
+COVID-19       0.958  1609
+ELECTION       0.959  1471
+GOVERNMENT     0.961  1819
+TERROR         0.970   879
+VIOLENCE       0.978  1982
+
+3) Test on news websites the model never saw (5-fold, grouped by source): {'accuracy': 0.9307, 'macro_f1': 0.7374}
+
+4) Trained on US news (38,279 headlines) -> tested on Indian news: {'accuracy': 0.7426, 'macro_f1': 0.7191}
+   Trained on Indian news -> tested on US news: {'accuracy': 0.6421, 'macro_f1': 0.5739}
+
+5) Words that push towards FAKE: did, has not, news, is not, shared, shared as, viral, photo, viral as, image, no, not, passed off, video, is
+   Words that push towards REAL: to, sc, new, dies, covid, for, this year, epic, may not, bjps, in, says, ed, cnn, well
+
+   P(real) = 0.99  ·  RBI keeps repo rate unchanged at 6.5 per cent, says inflation is easing
+   P(real) = 0.99  ·  ISRO successfully launches communication satellite from Sriharikota
+   P(real) = 0.62  ·  Government giving free laptops to every student, forward this to 10 groups to register
+   P(real) = 0.74  ·  Drinking hot water with lemon kills coronavirus, says WHO
+   P(real) = 0.00  ·  Viral video shows Pakistani flag hoisted at Indian rally
+
+Saved models/ifnd_tfidf_logreg.joblib and results/metrics.json
