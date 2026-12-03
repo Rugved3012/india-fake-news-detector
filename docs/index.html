@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>India Fake News Detector · Repo 1/60</title>
+<meta name="description" content="A fake news detector trained on 50,000 Indian headlines, stress-tested on unseen sources and US-vs-India transfer. Repo 1/60 by Rugved Korhale.">
+<meta property="og:title" content="India Fake News Detector · Repo 1/60">
+<meta property="og:description" content="95.9% accuracy on Indian headlines, but a US-trained model drops to 74%, and WhatsApp-style hoaxes still slip through. Here's what the numbers hide.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rugved3012.github.io/india-fake-news-detector/">
+<meta name="twitter:card" content="summary">
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--line:#30363d;--text:#e6edf3;--muted:#9da7b3;--saffron:#ff9933;--green:#3fb950;--red:#f85149;--amber:#d29922;--blue:#58a6ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .flag{height:4px;background:linear-gradient(90deg,var(--saffron) 0 33.3%,#fff 33.3% 66.6%,#138808 66.6%)}
+  main{max-width:880px;margin:0 auto;padding:48px 20px 64px}
+  .tag{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--saffron);border:1px solid #5a3a14;background:#2a1c0b;border-radius:999px;padding:3px 12px}
+  h1{font-size:clamp(30px,5vw,44px);line-height:1.15;margin:16px 0 12px}
+  .lead{font-size:19px;color:var(--muted);margin:0 0 28px;max-width:720px}
+  .btns{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:44px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:8px;font-weight:600;text-decoration:none;font-size:15px}
+  .btn.primary{background:var(--green);color:#04140a}
+  .btn.ghost{border:1px solid var(--line);color:var(--text)}
+  .btn:hover{filter:brightness(1.1)}
+  h2{font-size:22px;margin:44px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .stat b{display:block;font-size:30px;line-height:1.1;margin-bottom:6px}
+  .stat span{color:var(--muted);font-size:14px}
+  .good b{color:var(--green)} .warn b{color:var(--amber)} .bad b{color:var(--red)}
+  ol,ul{padding-left:22px} li{margin:6px 0}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:15px}
+  th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+  tr:last-child td{border-bottom:0}
+  td.num{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+  .callout{background:#1c2128;border-left:4px solid var(--saffron);border-radius:6px;padding:14px 18px;margin:18px 0}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:14px}
+  pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto;line-height:1.5}
+  .muted{color:var(--muted)}
+  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+  a{color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="flag"></div>
+<main>
+  <span class="tag">REPO 1/60 · APPLIED ML / NLP</span>
+  <h1>India Fake News Detector</h1>
+  <p class="lead">A machine-learning model that classifies Indian news headlines as real or fake, trained on ~50,000 headlines. It's then stress-tested to find out what it actually learned.</p>
+  <div class="btns">
+    <a class="btn primary" href="https://github.com/Rugved3012/india-fake-news-detector">View code on GitHub →</a>
+    <a class="btn ghost" href="https://github.com/Rugved3012/india-fake-news-detector/blob/main/results/results.txt">Full results</a>
+    <a class="btn ghost" href="#run">Run it yourself</a>
+  </div>
+
+  <h2>What is this project?</h2>
+  <p>Most fake-news tutorials use American datasets. Misinformation in India looks different: WhatsApp forwards about "free government schemes", miracle health cures, morphed photos from rallies, and election rumours.</p>
+  <p>This project trains a fake-news detector on the <b>Indian Fake News Dataset (IFND)</b>. Then it asks harder questions than "what's the accuracy?":</p>
+  <ul>
+    <li>Does it still work on news websites it has never seen?</li>
+    <li>Does a model trained on <b>US news</b> work on <b>Indian news</b>?</li>
+    <li>Is it reading the claim, or just spotting who wrote the headline?</li>
+  </ul>
+
+  <h2>Key results</h2>
+  <div class="stats">
+    <div class="stat good"><b>95.9%</b><span>accuracy on a standard 80/20 test split (9,985 headlines)</span></div>
+    <div class="stat warn"><b>0.74</b><span>macro-F1 on news websites the model never saw</span></div>
+    <div class="stat bad"><b>74%</b><span>accuracy when a <b>US-trained</b> model is used on Indian news</span></div>
+    <div class="stat warn"><b>79%</b><span>of headlines come from sites that publish only real or only fake news</span></div>
+  </div>
+
+  <h2>How it works</h2>
+  <ol>
+    <li><b>Data:</b> 49,922 unique Indian headlines from 29 sources (32,780 real, 17,142 fake) after cleaning and removing duplicates.</li>
+    <li><b>Remove the cheat codes:</b> fact-checker words like <i>fact check, fake, false, misleading, morphed, hoax</i> give the label away, so they're hidden from the model.</li>
+    <li><b>Features:</b> TF-IDF on words (1–2 grams) plus character n-grams (2–5). The character n-grams cope with Hinglish spellings, typos and transliterated names.</li>
+    <li><b>Model:</b> logistic regression with balanced class weights, tuned on a validation split. It's fast, and you can read off which words drive each decision.</li>
+    <li><b>Stress tests:</b> unseen-source cross-validation, US ↔ India transfer, a style-only baseline and accuracy by topic.</li>
+  </ol>
+
+  <h2>Try-out headlines</h2>
+  <table>
+    <tr><th>Headline</th><th>P(real)</th><th>Verdict</th></tr>
+    <tr><td>RBI keeps repo rate unchanged at 6.5 per cent, says inflation is easing</td><td class="num">0.99</td><td>✅ Correct</td></tr>
+    <tr><td>ISRO successfully launches communication satellite from Sriharikota</td><td class="num">0.99</td><td>✅ Correct</td></tr>
+    <tr><td>Viral video shows Pakistani flag hoisted at Indian rally</td><td class="num">0.00</td><td>✅ Correct, but triggered by "viral video"</td></tr>
+    <tr><td>Government giving free laptops to every student, forward this to 10 groups</td><td class="num">0.62</td><td>⚠️ Unsure</td></tr>
+    <tr><td>Drinking hot water with lemon kills coronavirus, says WHO</td><td class="num">0.74</td><td>❌ Fooled</td></tr>
+  </table>
+
+  <div class="callout"><b>The big lesson:</b> the "fake" headlines in today's Indian datasets are mostly fact-checkers' write-ups, not the WhatsApp forwards people actually receive. So the model learns to recognise a fact-check, not a lie. That's why the tool answers <b>"UNSURE, check a fact-checker"</b> when it isn't confident.</div>
+
+  <h2>Accuracy by topic</h2>
+  <table>
+    <tr><th>Topic</th><th>Accuracy</th></tr>
+    <tr><td>Politics (hardest)</td><td class="num">92.8%</td></tr>
+    <tr><td>Misleading</td><td class="num">94.8%</td></tr>
+    <tr><td>COVID-19</td><td class="num">95.8%</td></tr>
+    <tr><td>Election</td><td class="num">95.9%</td></tr>
+    <tr><td>Government</td><td class="num">96.1%</td></tr>
+    <tr><td>Terror</td><td class="num">97.0%</td></tr>
+    <tr><td>Violence</td><td class="num">97.8%</td></tr>
+  </table>
+
+  <h2 id="run">Run it yourself</h2>
+<pre>git clone https://github.com/Rugved3012/india-fake-news-detector
+cd india-fake-news-detector
+pip install -r requirements.txt
+python train.py        # downloads data, trains, runs every test (~3 min)
+python predict.py "Free 5G recharge for all Indians, click link to claim"</pre>
+
+  <h2>What's next</h2>
+  <ul>
+    <li>Hindi and regional-language headlines</li>
+    <li>Indian language models: IndicBERT and MuRIL</li>
+    <li>A dataset of real WhatsApp forwards, checked against PIB Fact Check, BOOM, Alt News and Factly</li>
+  </ul>
+
+  <footer>
+    <span>Built by <a href="https://github.com/Rugved3012">Rugved Korhale</a> · Part of a 60-repo ML/AI series</span>
+    <span>Python · scikit-learn · TF-IDF · Logistic Regression</span>
+  </footer>
+</main>
+</body>
+</html>
