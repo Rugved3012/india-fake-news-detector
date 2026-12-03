@@ -1,0 +1,114 @@
+{
+  "dataset": {
+    "headlines": 49922,
+    "real": 32780,
+    "fake": 17142,
+    "sources": 29
+  },
+  "source_purity_share": 0.7925,
+  "random_split": {
+    "accuracy": 0.9587,
+    "macro_f1": 0.9541,
+    "C": 8,
+    "test_size": 9985,
+    "confusion_matrix": [
+      [
+        3207,
+        222
+      ],
+      [
+        190,
+        6366
+      ]
+    ]
+  },
+  "random_split_unmasked": {
+    "accuracy": 0.9708,
+    "macro_f1": 0.9675
+  },
+  "style_only": {
+    "accuracy": 0.7339,
+    "macro_f1": 0.7069
+  },
+  "accuracy_by_category": {
+    "POLITICS": 0.9276,
+    "MISLEADING": 0.948,
+    "COVID-19": 0.9584,
+    "ELECTION": 0.9592,
+    "GOVERNMENT": 0.961,
+    "TERROR": 0.9704,
+    "VIOLENCE": 0.9783
+  },
+  "unseen_sources": {
+    "accuracy": 0.9307,
+    "macro_f1": 0.7374
+  },
+  "cross_country": {
+    "us_to_india": {
+      "accuracy": 0.7426,
+      "macro_f1": 0.7191
+    },
+    "india_to_us": {
+      "accuracy": 0.6421,
+      "macro_f1": 0.5739
+    }
+  },
+  "top_words": {
+    "fake": [
+      "did",
+      "has not",
+      "news",
+      "is not",
+      "shared",
+      "shared as",
+      "viral",
+      "photo",
+      "viral as",
+      "image",
+      "no",
+      "not",
+      "passed off",
+      "video",
+      "is"
+    ],
+    "real": [
+      "to",
+      "sc",
+      "new",
+      "dies",
+      "covid",
+      "for",
+      "this year",
+      "epic",
+      "may not",
+      "bjps",
+      "in",
+      "says",
+      "ed",
+      "cnn",
+      "well"
+    ]
+  },
+  "demo": [
+    {
+      "headline": "RBI keeps repo rate unchanged at 6.5 per cent, says inflation is easing",
+      "p_real": 0.991
+    },
+    {
+      "headline": "ISRO successfully launches communication satellite from Sriharikota",
+      "p_real": 0.994
+    },
+    {
+      "headline": "Government giving free laptops to every student, forward this to 10 groups to register",
+      "p_real": 0.617
+    },
+    {
+      "headline": "Drinking hot water with lemon kills coronavirus, says WHO",
+      "p_real": 0.74
+    },
+    {
+      "headline": "Viral video shows Pakistani flag hoisted at Indian rally",
+      "p_real": 0.0
+    }
+  ]
+}
