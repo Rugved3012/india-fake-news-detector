@@ -2,6 +2,13 @@
 
 **Repo 1/60 · Applied ML / NLP · Python, scikit-learn**
 
+### 🔗 [Project page: rugved3012.github.io/india-fake-news-detector](https://rugved3012.github.io/india-fake-news-detector/)
+
+[![Project page](https://img.shields.io/badge/Project_page-live-3fb950?style=for-the-badge)](https://rugved3012.github.io/india-fake-news-detector/)
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
+![Made for India](https://img.shields.io/badge/Made_for-India-FF9933?style=for-the-badge)
+
 A fake-news classifier trained on **~50,000 Indian news headlines**, plus a set of stress tests that check whether the model actually learned something.
 
 | Test | Accuracy | Macro-F1 |
