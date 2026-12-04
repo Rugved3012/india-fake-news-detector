@@ -6,3 +6,4 @@ data/
 models/
 .ipynb_checkpoints/
 .DS_Store
+.pytest_cache/

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>India Fake News Detector · Try it live</title>
+<meta name="description" content="Paste an Indian news headline or WhatsApp forward and see whether a model trained on 50,000 Indian headlines thinks it's real or fake, with honest limits.">
+<meta property="og:title" content="India Fake News Detector · Try it live">
+<meta property="og:description" content="A model trained on 50,000 Indian headlines. Paste a headline or WhatsApp forward and check it.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📰</text></svg>">
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--line:#30363d;--text:#e6edf3;--muted:#9da7b3;--saffron:#ff9933;--green:#3fb950;--red:#f85149;--amber:#d29922;--blue:#58a6ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .flag{height:4px;background:linear-gradient(90deg,var(--saffron) 0 33.3%,#fff 33.3% 66.6%,#138808 66.6%)}
+  main{max-width:820px;margin:0 auto;padding:40px 20px 56px}
+  .tag{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--saffron);border:1px solid #5a3a14;background:#2a1c0b;border-radius:999px;padding:3px 12px}
+  h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:14px 0 10px}
+  .lead{font-size:18px;color:var(--muted);margin:0 0 26px}
+  h2{font-size:20px;margin:40px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .tabs{display:flex;gap:6px;margin-bottom:14px}
+  .tab{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+  .tab[aria-selected=true]{background:#1f2a37;color:var(--text);border-color:var(--blue)}
+  label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+  textarea{width:100%;min-height:96px;resize:vertical;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:12px;font:inherit}
+  textarea:focus{outline:2px solid var(--blue);outline-offset:1px}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+  .btn{border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;background:var(--green);color:#04140a}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .hint{color:var(--muted);font-size:13px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+  .chip:hover{border-color:var(--blue)}
+  .result{margin-top:16px;border-radius:10px;padding:16px;border:1px solid var(--line);display:none}
+  .result.show{display:block}
+  .result .v{font-size:22px;font-weight:700}
+  .real{border-color:#1f6f35;background:#0f2417} .real .v{color:var(--green)}
+  .fake{border-color:#8e2b27;background:#2a1213} .fake .v{color:var(--red)}
+  .unsure{border-color:#7a5c12;background:#2a210b} .unsure .v{color:var(--amber)}
+  .meter{position:relative;height:10px;border-radius:999px;margin:12px 0 6px;background:linear-gradient(90deg,var(--red) 0 30%,var(--amber) 30% 70%,var(--green) 70%)}
+  .pin{position:absolute;top:-5px;width:4px;height:20px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px var(--bg);transform:translateX(-2px);transition:left .4s}
+  .scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  td.num{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+  .pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+  .pill.real{color:var(--green)} .pill.fake{color:var(--red)} .pill.unsure{color:var(--amber)}
+  .err{color:var(--red);margin-top:10px;display:none}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .stat>b{display:block;font-size:28px;line-height:1.1;margin-bottom:6px}
+  .stat span{color:var(--muted);font-size:14px}
+  .good>b{color:var(--green)} .warn>b{color:var(--amber)} .bad>b{color:var(--red)}
+  ul{padding-left:22px} li{margin:6px 0}
+  .callout{background:#1c2128;border-left:4px solid var(--saffron);border-radius:6px;padding:14px 18px;margin:18px 0}
+  footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+  a{color:var(--blue)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="flag"></div>
+<main>
+  <span class="tag">LIVE DEMO · APPLIED ML / NLP</span>
+  <h1>India Fake News Detector</h1>
+  <p class="lead">Paste a news headline or a WhatsApp forward. A model trained on ~50,000 Indian headlines estimates how likely it is to be real, and tells you when it isn't sure.</p>
+
+  <section class="panel">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="one">One headline</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="many">Many at once</button>
+    </div>
+
+    <form id="one">
+      <label for="headline">Headline</label>
+      <textarea id="headline" maxlength="500" placeholder="e.g. Government giving free laptops to every student, forward this to 10 groups"></textarea>
+      <div class="row"><button class="btn" type="submit">Check headline</button><span class="hint">Ctrl + Enter also works</span></div>
+      <div class="chips" aria-label="Examples">
+        <button type="button" class="chip">RBI keeps repo rate unchanged at 6.5 per cent</button>
+        <button type="button" class="chip">Free 5G recharge for all Indians, click link to claim</button>
+        <button type="button" class="chip">Old photo of flood in Assam shared as recent Mumbai rains</button>
+        <button type="button" class="chip">Chandrayaan-3 lands near Moon's south pole, India makes history</button>
+        <button type="button" class="chip">Drinking hot water with lemon kills coronavirus, says WHO</button>
+      </div>
+      <div class="result" id="result" aria-live="polite">
+        <div class="v" id="r-verdict"></div>
+        <div class="meter"><div class="pin" id="r-pin"></div></div>
+        <div class="scale"><span>fake</span><span id="r-p"></span><span>real</span></div>
+      </div>
+    </form>
+
+    <form id="many" hidden>
+      <label for="headlines">One headline per line (up to 20)</label>
+      <textarea id="headlines" style="min-height:150px" placeholder="ISRO launches communication satellite from Sriharikota&#10;WHO warns that 5G towers spread COVID-19"></textarea>
+      <div class="row"><button class="btn" type="submit">Check all</button></div>
+      <table id="table" hidden><thead><tr><th>Headline</th><th>P(real)</th><th>Verdict</th></tr></thead><tbody></tbody></table>
+    </form>
+    <p class="err" id="err" role="alert"></p>
+  </section>
+
+  <p class="hint" style="margin-top:12px">≥ 70% → likely real · ≤ 30% → likely fake · in between → unsure. Always confirm with <a href="https://pib.gov.in/factcheck.aspx" rel="noopener">PIB Fact Check</a>, <a href="https://www.boomlive.in/" rel="noopener">BOOM</a>, <a href="https://www.altnews.in/" rel="noopener">Alt News</a> or <a href="https://factly.in/" rel="noopener">Factly</a>.</p>
+
+  <h2>How good is it?</h2>
+  <div class="stats">
+    <div class="stat good"><b>95.9%</b><span>accuracy on a random 80/20 test split</span></div>
+    <div class="stat warn"><b>0.74</b><span>macro-F1 on news websites it never saw</span></div>
+    <div class="stat bad"><b>74.3%</b><span>accuracy if you use a US-trained model instead</span></div>
+  </div>
+  <div class="callout">The 96% is real but flattering. Most "fake" headlines in the training data are fact-checkers' write-ups (<i>"Old photo passed off as…"</i>), so the model is better at spotting fact-check phrasing than at catching the original forward. Treat every answer as a hint, not a verdict.</div>
+  <ul>
+    <li><b>Data:</b> IFND, the Indian Fake News Dataset (Sharma &amp; Garg, 2021), 49,922 unique headlines from 29 sources.</li>
+    <li><b>Model:</b> TF-IDF on words and character n-grams + logistic regression. Verdict words like "fake" or "fact check" are hidden so it can't cheat.</li>
+    <li><b>English only.</b> Hindi and regional languages are the next step.</li>
+  </ul>
+
+  <footer>
+    <span>Built by <a href="https://github.com/Rugved3012">Rugved Korhale</a></span>
+    <span><a href="https://github.com/Rugved3012/india-fake-news-detector">Code on GitHub</a> · <a href="https://rugved3012.github.io/india-fake-news-detector/">Full write-up</a></span>
+  </footer>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const kind = (v) => v.includes("REAL") ? "real" : v.includes("FAKE") ? "fake" : "unsure";
+const icon = { real: "✅", fake: "❌", unsure: "⚠️" };
+
+async function predict(headlines, btn) {
+  $("#err").style.display = "none";
+  btn.disabled = true;
+  try {
+    const res = await fetch("/api/predict", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ headlines }),
+    });
+    if (!res.ok) throw new Error(res.status === 422 ? "Please enter between 1 and 20 headlines." : "The server had a problem. Try again in a moment.");
+    return (await res.json()).results;
+  } catch (e) {
+    $("#err").textContent = e.message.startsWith("Please") || e.message.startsWith("The server") ? e.message : "Couldn't reach the model. Check your connection.";
+    $("#err").style.display = "block";
+    return null;
+  } finally { btn.disabled = false; }
+}
+
+$("#one").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = $("#headline").value.trim();
+  if (!text) return $("#headline").focus();
+  const r = await predict([text], e.submitter || $("#one .btn"));
+  if (!r) return;
+  const { p_real, verdict } = r[0], k = kind(verdict);
+  $("#result").className = `result show ${k}`;
+  $("#r-verdict").textContent = `${icon[k]} ${verdict}`;
+  $("#r-pin").style.left = `${p_real * 100}%`;
+  $("#r-p").textContent = `P(real) = ${Math.round(p_real * 100)}%`;
+  $("#result").scrollIntoView({ block: "nearest", behavior: "smooth" });
+});
+
+$("#headline").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("#one").requestSubmit();
+});
+
+document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => {
+  $("#headline").value = c.textContent; $("#one").requestSubmit();
+}));
+
+$("#many").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const lines = $("#headlines").value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 20);
+  if (!lines.length) return $("#headlines").focus();
+  const r = await predict(lines, e.submitter || $("#many .btn"));
+  if (!r) return;
+  const body = $("#table tbody"); body.replaceChildren();
+  for (const { headline, p_real, verdict } of r) {
+    const tr = document.createElement("tr");
+    const k = kind(verdict);
+    tr.innerHTML = `<td></td><td class="num">${Math.round(p_real * 100)}%</td><td><span class="pill ${k}">${icon[k]} ${verdict}</span></td>`;
+    tr.firstChild.textContent = headline;
+    body.append(tr);
+  }
+  $("#table").hidden = false;
+});
+
+document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach((x) => x.setAttribute("aria-selected", x === t));
+  $("#one").hidden = t.dataset.tab !== "one";
+  $("#many").hidden = t.dataset.tab !== "many";
+  $("#err").style.display = "none";
+}));
+</script>
+</body>
+</html>

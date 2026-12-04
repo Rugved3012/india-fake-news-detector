@@ -151,9 +151,11 @@ def main() -> None:
 
     (ROOT / "models").mkdir(exist_ok=True)
     (ROOT / "results").mkdir(exist_ok=True)
-    joblib.dump(final, ROOT / "models" / "ifnd_tfidf_logreg.joblib", compress=3)
+    (ROOT / "web" / "model").mkdir(parents=True, exist_ok=True)
+    for target in (ROOT / "models", ROOT / "web" / "model"):  # web/ is the Vercel deployment
+        joblib.dump(final, target / "ifnd_tfidf_logreg.joblib", compress=3)
     (ROOT / "results" / "metrics.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
-    print("\nSaved models/ifnd_tfidf_logreg.joblib and results/metrics.json")
+    print("\nSaved models/ and web/model/ifnd_tfidf_logreg.joblib and results/metrics.json")
 
 
 if __name__ == "__main__":

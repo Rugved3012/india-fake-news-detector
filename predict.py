@@ -14,7 +14,7 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
-from data import mask_verdict_words
+from data import prepare
 
 MODEL = Path(__file__).resolve().parent / "models" / "ifnd_tfidf_logreg.joblib"
 
@@ -39,7 +39,7 @@ def main() -> None:
             if not line:
                 break
             headlines = [line]
-        probs = model.predict_proba(mask_verdict_words(pd.Series(headlines)))[:, 1]
+        probs = model.predict_proba(prepare(pd.Series(headlines)))[:, 1]
         for text, p in zip(headlines, probs):
             print(f"{p:5.0%} real · {verdict(p):<30} · {text}")
         if not interactive:

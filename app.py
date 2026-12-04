@@ -14,7 +14,7 @@ import joblib
 import pandas as pd
 import streamlit as st
 
-from data import mask_verdict_words
+from data import prepare
 from predict import MODEL, verdict
 
 METRICS = Path(__file__).resolve().parent / "results" / "metrics.json"
@@ -35,7 +35,7 @@ def load_model():
 
 
 def score(headlines: list[str]) -> list[float]:
-    return load_model().predict_proba(mask_verdict_words(pd.Series(headlines)))[:, 1].tolist()
+    return load_model().predict_proba(prepare(pd.Series(headlines)))[:, 1].tolist()
 
 
 st.title("📰 India Fake News Detector")
