@@ -15,7 +15,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-from detector import MODEL_PATH, score, verdict
+from detector import load_model, score, verdict
 
 MAX_HEADLINES = 20
 MAX_CHARS = 500
@@ -35,7 +35,8 @@ def page() -> str:
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"ok": MODEL_PATH.exists()}
+    load_model()  # raises (500) if the model can't be loaded
+    return {"ok": True}
 
 
 @app.post("/api/predict")

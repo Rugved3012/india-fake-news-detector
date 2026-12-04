@@ -2,8 +2,10 @@
 
 **Repo 1/60 · Applied ML / NLP · Python, scikit-learn**
 
-### 🔗 [Project page: rugved3012.github.io/india-fake-news-detector](https://rugved3012.github.io/india-fake-news-detector/)
+### 🚀 [Try it live: india-fake-news-detector.vercel.app](https://india-fake-news-detector.vercel.app)
+### 🔗 [Write-up: rugved3012.github.io/india-fake-news-detector](https://rugved3012.github.io/india-fake-news-detector/)
 
+[![Live demo](https://img.shields.io/badge/Live_demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://india-fake-news-detector.vercel.app)
 [![Project page](https://img.shields.io/badge/Project_page-live-3fb950?style=for-the-badge)](https://rugved3012.github.io/india-fake-news-detector/)
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
@@ -102,6 +104,27 @@ python predict.py "Free 5G recharge for all Indians, click link to claim"
 python predict.py                    # interactive mode
 streamlit run app.py                 # web page at http://localhost:8501
 ```
+
+### Web app (the live demo)
+
+`web/` is a small FastAPI app: the page plus `POST /api/predict` (`{"headlines": ["..."]}` → P(real) and a verdict for each). It is deployed on Vercel with **Root Directory** set to `web`. `train.py` refreshes `web/model/`.
+
+```bash
+cd web && pip install -r requirements.txt && uvicorn app:app --reload   # http://localhost:8000
+python -m pytest tests                                                     # from the repo root
+```
+
+## Project layout
+
+| Path | What it is |
+|---|---|
+| `data.py` | Downloads and cleans IFND and ISOT, hides verdict words |
+| `train.py` | Trains the model, runs every stress test, saves the model and `results/` |
+| `predict.py` | Command-line scoring |
+| `app.py` | Streamlit page for local use |
+| `web/` | FastAPI app deployed on Vercel |
+| `tests/` | Checks that the web app matches the training preprocessing |
+| `docs/` | GitHub Pages write-up |
 
 Full output: [results/results.txt](results/results.txt) · Metrics: [results/metrics.json](results/metrics.json)
 

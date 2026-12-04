@@ -56,3 +56,13 @@ def test_predict_rejects_bad_input():
     assert client.post("/api/predict", json={"headlines": []}).status_code == 422
     assert client.post("/api/predict", json={"headlines": ["   "]}).status_code == 422
     assert client.post("/api/predict", json={"headlines": ["x"] * 21}).status_code == 422
+
+
+def test_model_download_matches_local_copy(tmp_path, monkeypatch):
+    """The Vercel deployment may ship without web/model/; it then downloads the pinned model."""
+    if detector.hashlib.sha256(detector.MODEL_PATH.read_bytes()).hexdigest() != detector.MODEL_SHA256:
+        import pytest
+        pytest.skip("local model was retrained; update MODEL_URL / MODEL_SHA256 in web/detector.py")
+    monkeypatch.setattr(detector, "MODEL_PATH", tmp_path / "missing.joblib")
+    monkeypatch.setattr(detector.tempfile, "gettempdir", lambda: str(tmp_path))
+    assert detector.model_file().read_bytes() == (ROOT / "web" / "model" / "ifnd_tfidf_logreg.joblib").read_bytes()
