@@ -100,6 +100,7 @@ pip install -r requirements.txt
 python train.py                      # downloads data, trains, prints every test (~3 min)
 python predict.py "Free 5G recharge for all Indians, click link to claim"
 python predict.py                    # interactive mode
+streamlit run app.py                 # web page at http://localhost:8501
 ```
 
 Full output: [results/results.txt](results/results.txt) · Metrics: [results/metrics.json](results/metrics.json)
