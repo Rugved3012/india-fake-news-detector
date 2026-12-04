@@ -1,5 +1,8 @@
 # India Fake News Detector
 
+> **© 2026 Rugved Korhale & Nikita Kaner. All rights reserved.** Source is shared for viewing only; please don't copy or reuse it without permission. Use the live demo freely. See [LICENSE](LICENSE).
+
+
 **Repo 1/60 · Applied ML / NLP · Python, scikit-learn**
 
 ### 🚀 [Try it live: india-fake-news-detector.vercel.app](https://india-fake-news-detector.vercel.app)
