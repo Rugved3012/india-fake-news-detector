@@ -57,6 +57,11 @@ def mask_verdict_words(s: pd.Series) -> pd.Series:
     return s.str.replace(VERDICT_WORDS, " ", regex=True).str.replace(r"\s+", " ", regex=True).str.strip()
 
 
+def prepare(s: pd.Series) -> pd.Series:
+    """Inference-time preprocessing, identical to what training applies: clean, then mask."""
+    return mask_verdict_words(s.map(_clean_text))
+
+
 def load_ifnd() -> pd.DataFrame:
     """IFND with a binary label (1 = real, 0 = fake), de-duplicated headlines."""
     path = _fetch(IFND_URL, DATA_DIR / "IFND.csv")
